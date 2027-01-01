@@ -1,10 +1,7 @@
 const { contextBridge, ipcRenderer, clipboard } = require('electron');
 const pkg = require('./package.json');
-let whatsnew = {};
-try { whatsnew = require('./whatsnew.json'); } catch (e) { }
 contextBridge.exposeInMainWorld('mapi', {
   version: pkg.version,
-  whatsnew,
   check: () => ipcRenderer.invoke('upd:check'),
   download: () => ipcRenderer.invoke('upd:download'),
   setDirty: v => ipcRenderer.send('dirty', !!v),

@@ -901,7 +901,7 @@
   $('#btnExport').onclick = exportDlg;
 
   // ================= cập nhật / cài đặt =================
-  const api = window.mapi || null, WN = (api && api.whatsnew) || window.WHATSNEW || { version: '', date: '', new: [], improved: [], fixed: [] };
+  const api = window.mapi || null;
   let newVer = null;
   function setUpd(state, text) { const b = $('#btnUpd'); b.classList.remove('ok', 'busy', 'has'); if (state) b.classList.add(state); b.title = 'Kiểm tra cập nhật' + (text ? ' · ' + text : ''); $('#latest').classList.toggle('hide', state !== 'ok'); }
   async function checkUpdate(manual) {
@@ -916,14 +916,9 @@
   function offerUpdate() { const t = toast(`Có bản mới <b>v${esc(newVer)}</b> <button class="btn primary" id="doUpd">Cập nhật</button>`, 0); t.querySelector('#doUpd').onclick = () => { t.innerHTML = 'Đang tải bản mới… <b id="updPct">0%</b>'; api.download(); }; }
   if (api && api.onProgress) api.onProgress(p => { const e = $('#updPct'); if (e) e.textContent = Math.round(p) + '%'; });
   $('#btnUpd').onclick = () => checkUpdate(true);
-  const fmtDate = d => d ? d.split('-').reverse().join('/') : '';
-  function whatsNew() {
-    const grp = (t, a) => a && a.length ? `<h5>${t}</h5><ul>${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
-    modal(`${dlgHead("What's new")}<div class="bd"><p>v${esc(WN.version)} · ${fmtDate(WN.date)}</p>${grp('Mới', WN.new)}${grp('Cải thiện', WN.improved)}${grp('Sửa lỗi', WN.fixed)}${newVer ? `<p>Có bản mới v${esc(newVer)}</p>` : ''}</div><div class="ft"><button class="btn primary" data-close>Đóng</button></div>`);
-  }
-  $('#btnSet').onclick = () => modal(`${dlgHead('Cài đặt')}<div class="bd"><p>Phiên bản</p><div class="verrow"><b>v${esc((api && api.version) || WN.version)}</b><button class="btn" id="sWN">${IC.spark} What's new</button><button class="btn" id="sUp">Kiểm tra cập nhật</button></div>
+  $('#btnSet').onclick = () => modal(`${dlgHead('Cài đặt')}<div class="bd"><p>Phiên bản</p><div class="verrow"><b>v${esc((api && api.version) || '')}</b><button class="btn" id="sUp">Kiểm tra cập nhật</button></div>
     <p>Project</p><div class="verrow"><button class="btn" id="sStart" title="Tạo file rỗng hoặc mở lại file mẫu">Màn hình bắt đầu…</button></div><p>Mọi thay đổi được lưu tự động trên máy này.</p></div><div class="ft"><button class="btn primary" data-close>Đóng</button></div>`,
-    (m, close) => { m.querySelector('#sWN').onclick = () => { close(); whatsNew(); }; m.querySelector('#sUp').onclick = () => { close(); checkUpdate(true); };
+    (m, close) => { m.querySelector('#sUp').onclick = () => { close(); checkUpdate(true); };
       m.querySelector('#sStart').onclick = async () => { close(); commit(); const k = await startScreen(true); if (k !== 'continue') { await applyStart(k, S); toast(k === 'empty' ? 'Đã tạo project rỗng' : 'Đã mở project mẫu'); } }; });
 
   // ================= khởi động =================
@@ -974,7 +969,6 @@
     setTool('move');
     window.addEventListener('resize', renderTabs);
     requestAnimationFrame(t => { last = t; tick(t); });
-    setTimeout(() => checkUpdate(false), 1200);
     M.debug = { S: () => S, all, byId, exportBuild: (id, v) => M.exporter.build(byId(id), v, all()), makeSequence, cur, projectOf, importZip, importSrc, renderAll, dirty, selNode, scene: scenePfs, hist: () => [hist.length, redoS.length] };
   }
   init();

@@ -35,5 +35,5 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          node -e "const w=require('./whatsnew.json');const g=(t,a)=>a&&a.length?'### '+t+'\n'+a.map(x=>'- '+x).join('\n')+'\n\n':'';require('fs').writeFileSync('notes.md',g('Mới',w.new)+g('Cải thiện',w.improved)+g('Sửa lỗi',w.fixed))"
+          node -e "const w=require('./release-notes.json');const g=(t,a)=>a&&a.length?'### '+t+'\n'+a.map(x=>'- '+x).join('\n')+'\n\n':'';require('fs').writeFileSync('notes.md',g('Mới',w.new)+g('Cải thiện',w.improved)+g('Sửa lỗi',w.fixed))"
           gh release edit "v${{ steps.chk.outputs.v }}" --notes-file notes.md --draft=false --latest
